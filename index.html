@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Torre dos Herois</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== TELA: TITULO ========== -->
+<div id="screen-title" class="screen active">
+  <div class="title-bg"></div>
+  <div class="title-content">
+    <h1 class="game-title">Torre dos<br>Herois</h1>
+    <p class="game-subtitle">Um RPG de Torre de Combate</p>
+    <button class="btn-primary" onclick="Game.startNewGame()">Nova Aventura</button>
+    <button class="btn-primary btn-secondary" onclick="renderRanking(); showScreen('ranking')">Ranking</button>
+  </div>
+</div>
+
+<!-- ========== TELA: NOVA RUN ========== -->
+<div id="screen-new-run" class="screen">
+  <div class="title-bg"></div>
+  <div class="modal-panel">
+    <h2 class="modal-title">Nova Run</h2>
+    <label class="name-label" for="player-name-input">Nome do jogador</label>
+    <input id="player-name-input" class="name-input" maxlength="10" placeholder="Heroi" onkeydown="if(event.key==='Enter') Game.beginRun()">
+    <p class="modal-help">Ate 10 caracteres.</p>
+    <button class="btn-primary" onclick="Game.beginRun()">Comecar</button>
+    <button class="btn-action btn-back" onclick="Game.backToTitle()">Voltar</button>
+  </div>
+</div>
+
+<!-- ========== TELA: RANKING ========== -->
+<div id="screen-ranking" class="screen">
+  <div class="title-bg"></div>
+  <div class="modal-panel ranking-panel">
+    <h2 class="modal-title">Melhores Runs</h2>
+    <div id="ranking-list" class="ranking-list"></div>
+    <button class="btn-primary" onclick="Game.backToTitle()">Voltar</button>
+  </div>
+</div>
+
+<!-- ========== TELA: COMBATE ========== -->
+<div id="screen-battle" class="screen">
+  <div class="battle-bg" id="battle-bg"></div>
+
+  <div class="battle-hud">
+    <div class="hud-left">
+      <span id="hud-floor">Andar 1</span>
+      <span id="hud-tower">Torre 1</span>
+    </div>
+    <div class="hud-right">
+      <span id="hud-coins">Moedas: 0</span>
+      <span id="hud-xp">XP: 0/100</span>
+      <span id="hud-score">Score: 0</span>
+    </div>
+  </div>
+
+  <div class="battle-arena">
+    <div class="combatant player-side">
+      <div class="combatant-name" id="player-name">Heroi</div>
+      <div class="sprite-wrapper">
+        <img id="player-sprite" src="imagens/JOGADOR.png" alt="Jogador" class="sprite player-sprite">
+        <div class="damage-number" id="player-dmg"></div>
+      </div>
+      <div class="hp-bar-wrap">
+        <div class="hp-bar-label">
+          <span>HP</span>
+          <span id="player-hp-text">10/10</span>
+        </div>
+        <div class="hp-bar"><div class="hp-fill" id="player-hp-fill"></div></div>
+        <div class="hp-bar-label">
+          <span>MP</span>
+          <span id="player-mp-text">4/4</span>
+        </div>
+        <div class="hp-bar mp-bar"><div class="hp-fill mp-fill" id="player-mp-fill"></div></div>
+      </div>
+      <div class="level-badge">Nv.<span id="player-level">1</span></div>
+    </div>
+
+    <div class="combatant enemy-side">
+      <div class="combatant-name" id="enemy-name">Bandido</div>
+      <div class="sprite-wrapper">
+        <img id="enemy-sprite" src="imagens/BANDIDO.png" alt="Inimigo" class="sprite enemy-sprite">
+        <div class="damage-number" id="enemy-dmg"></div>
+      </div>
+      <div class="hp-bar-wrap">
+        <div class="hp-bar-label">
+          <span>HP</span>
+          <span id="enemy-hp-text">10/10</span>
+        </div>
+        <div class="hp-bar"><div class="hp-fill enemy-hp" id="enemy-hp-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-panel">
+    <div class="action-log" id="action-log">
+      <p class="log-entry">A batalha comeca!</p>
+    </div>
+    <div class="action-buttons" id="action-buttons">
+      <button class="btn-action btn-attack" onclick="Game.playerAttack()">Atacar</button>
+      <button class="btn-action btn-magic" onclick="Game.openMagic()">Magia</button>
+      <button class="btn-action btn-item" onclick="Game.openItems()">Item</button>
+      <button class="btn-action btn-defend" onclick="Game.playerDefend()">Defender</button>
+    </div>
+    <div class="action-buttons sub-panel" id="magic-panel" style="display:none;">
+      <div class="sub-panel-title">Escolha uma magia</div>
+      <div id="magic-list" class="sub-list"></div>
+      <button class="btn-action btn-back" onclick="Game.closeSubPanel()">Voltar</button>
+    </div>
+    <div class="action-buttons sub-panel" id="items-panel" style="display:none;">
+      <div class="sub-panel-title">Usar item</div>
+      <div id="items-list" class="sub-list"></div>
+      <button class="btn-action btn-back" onclick="Game.closeSubPanel()">Voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TELA: MERCADOR ========== -->
+<div id="screen-merchant" class="screen">
+  <div class="merchant-wrap">
+    <div class="merchant-header">
+      <div>
+        <h2 class="merchant-title">Mercador</h2>
+        <p class="merchant-sub" id="merchant-sub">Andar 1 completo! Prepare-se.</p>
+      </div>
+      <div class="merchant-coins">Moedas: <span id="merchant-coins">0</span></div>
+    </div>
+
+    <div id="levelup-panel" class="levelup-panel" style="display:none;">
+      <div class="levelup-title">LEVEL UP! Nivel <span id="levelup-num"></span></div>
+      <p class="levelup-sub">Distribua <span id="pts-available"></span> pontos:</p>
+      <div class="stat-distribute" id="stat-distribute"></div>
+      <button class="btn-primary" onclick="Game.confirmLevelUp()">Confirmar</button>
+    </div>
+
+    <div class="shop-tabs">
+      <button class="shop-tab active" onclick="Shop.show('ofertas', this)">Ofertas</button>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+
+    <div class="sell-section">
+      <div class="section-label">Vender itens</div>
+      <div class="shop-grid" id="sell-grid"></div>
+    </div>
+
+    <div class="equipment-section">
+      <div class="section-label">Equipamentos</div>
+      <div class="equip-slots" id="equip-slots"></div>
+    </div>
+
+    <div class="stats-section">
+      <div class="section-label">Atributos</div>
+      <div class="stats-grid" id="stats-grid"></div>
+    </div>
+
+    <button class="btn-primary btn-continue" onclick="Game.continueToNextFloor()">Continuar</button>
+  </div>
+</div>
+
+<!-- ========== TELA: GAME OVER ========== -->
+<div id="screen-gameover" class="screen">
+  <div class="gameover-content">
+    <div class="gameover-icon">X</div>
+    <h2 class="gameover-title">Voce foi derrotado</h2>
+    <p class="gameover-sub" id="gameover-msg">Chegou ao andar 3 da torre 1.</p>
+    <button class="btn-primary" onclick="Game.startNewGame()">Tentar Novamente</button>
+  </div>
+</div>
+
+<!-- ========== TELA: VITORIA BOSS ========== -->
+<div id="screen-victory" class="screen">
+  <div class="gameover-content victory">
+    <div class="gameover-icon">!</div>
+    <h2 class="gameover-title" id="victory-title">Torre Conquistada!</h2>
+    <p class="gameover-sub" id="victory-msg">Voce derrotou o Dragao!</p>
+    <div class="run-summary" id="victory-details"></div>
+    <button class="btn-primary" onclick="Game.nextTower()">Proxima Torre</button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/helpers.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/data-items.js"></script>
+<script src="js/data-enemies.js"></script>
+<script src="js/state-player.js"></script>
+<script src="js/game.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
+
